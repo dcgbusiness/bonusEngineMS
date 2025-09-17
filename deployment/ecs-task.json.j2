@@ -1,0 +1,74 @@
+{
+  "containerDefinitions": [
+    {
+      "name": "bonusenginemanagement-ms",
+      "image": "{{ 'ECR_IMAGE_MS' | env }}",
+      "command": [
+        "web"
+      ],
+      "cpu": 0,
+      "portMappings": [
+        {
+          "containerPort": 3000,
+          "hostPort": 3000,
+          "protocol": "tcp"
+        }
+      ],
+      "essential": true,
+      "environment": [
+        {
+          "name": "ENV_TYPE",
+          "value": "production"
+        },
+		{
+          "name": "ASPNETCORE_ENVIRONMENT",
+          "value": "{{'ASPNETCORE_ENVIRONMENT' | env}}"
+        },
+        {
+          "name": "GIT_SHA",
+          "value": "{{'GIT_SHA_COMMIT_ID' | env}}"
+        },
+        {
+          "name": "ASPNETCORE_URLS",
+          "value": "http://+:3000"
+        },
+        {
+          "name": "AWSParameterStoreCredentials__AccessKey",
+          "value": "{{'AWSParameterStoreCredentials__AccessKey' | env}}"
+        },
+        {
+          "name": "AWSParameterStoreCredentials__SecretKey",
+          "value": "{{'AWSParameterStoreCredentials__SecretKey' | env}}"
+        },
+        {
+          "name": "AWSParameterStoreCredentials__Path",
+          "value": "{{'AWSParameterStoreCredentials__Path' | env}}"
+        }
+      ],
+      "mountPoints": [],
+      "volumesFrom": [],
+      "linuxParameters": {
+        "initProcessEnabled": true
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "bonusenginemanagement-ms",
+          "awslogs-region": "{{ 'AWS_DEFAULT_REGION' | env }}",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ],
+  "family": "{{ 'NAME_PREFIX' | env }}-bonusenginemanagement-ms",
+  "taskRoleArn": "arn:aws:iam::{{ 'AWS_ACCOUNT_ID' | env }}:role/ecs_task_role",
+  "executionRoleArn": "arn:aws:iam::{{ 'AWS_ACCOUNT_ID' | env }}:role/ecs_task_execution_role",
+  "networkMode": "awsvpc",
+  "volumes": [],
+  "placementConstraints": [],
+  "requiresCompatibilities": [
+    "FARGATE"
+  ],
+  "cpu": "256",
+  "memory": "512"
+}
